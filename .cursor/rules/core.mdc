@@ -1,0 +1,33 @@
+---
+description: Project overview, layout, and definition of done for the Next.js frontend
+alwaysApply: true
+---
+
+# Frontend: core rules
+
+Next.js 16 App Router + React 19 + TypeScript, Cache Components and Partial Prefetching enabled.
+Bun is the package manager; Next.js runs on Node.js. Today it is a single static page (`/`).
+The Express API in the sibling `Backend` repo is the primary backend; this app owns no database.
+
+**Next.js has changed since your training data.** Before using a Next.js API, read the matching
+guide in `node_modules/next/dist/docs/` (see `AGENTS.md`).
+
+## Layout (`src/`)
+
+- `app/`: routes and layouts. Keep route files thin and compose features.
+- Add these folders only when there is code for them:
+  `features/<feature>/` (feature components), `components/` (reusable, no data fetching),
+  `services/` (server-only API calls), `schemas/` (Zod contracts), `lib/` (env, utilities), `types/`.
+
+## Working rules
+
+- Read surrounding code first; follow existing patterns. Keep changes small and on-task.
+- Do not add an auth provider, global state library, or UI framework without a stated requirement.
+- Never edit generated files (`.next/`, `next-env.d.ts`, the managed block in `AGENTS.md`).
+- Commit messages follow Conventional Commits.
+
+## Definition of done
+
+`bun run check` passes (format, lint, unused-code scan, typecheck, unit tests). For routing,
+rendering, or caching changes also run `bun run build` and `bun run test:e2e`.
+Never disable lint rules, add `@ts-ignore`, or weaken `tsconfig.json` to pass.

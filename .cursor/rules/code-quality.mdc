@@ -1,0 +1,39 @@
+---
+description: Formatting, linting, imports, naming, styling, and maintainability limits
+globs: **/*.ts, **/*.tsx, **/*.css, **/*.mjs
+alwaysApply: false
+---
+
+# Code quality
+
+Prettier owns formatting (4 spaces, double quotes, 100 columns): `bun run format`.
+ESLint owns correctness and maintainability: `bun run lint:fix`.
+
+## Maintainability limits (lint errors)
+
+- Complexity ≤ 12, nesting depth ≤ 4, parameters ≤ 4, files ≤ 400 lines.
+  Extract a component, hook, or helper rather than raising a limit.
+- No import cycles. `bun run lint:unused` (Knip) fails on unused files, exports, and dependencies;
+  delete dead code instead of commenting it out.
+
+## Conventions
+
+- Imports: groups are builtins, packages, `@/` aliases, relative, then styles, with one blank line
+  between groups. **Within each group, sort by line length, shortest first** (ties alphabetical).
+  `bun run lint:fix` applies it (`perfectionist/sort-imports`):
+
+```ts
+import { loadEnv } from "@/config/env";
+import { createLogger } from "@/lib/logger";
+import { createApp, type AppDependencies } from "@/app";
+```
+
+- Use `@/` across folders; relative imports only within the same folder.
+- Files `kebab-case.tsx`; components `PascalCase`; hooks `useCamelCase`.
+- One component per file for exported components; keep components under ~150 lines.
+- Styling: CSS Modules (`*.module.css`) colocated with the component; global resets live in
+  `src/app/globals.css`. No inline style objects except for truly dynamic values.
+- Accessibility: semantic elements first, every interactive element keyboard-reachable with a
+  visible focus style, images have meaningful `alt` (or `alt=""` if decorative).
+- Comments: one short line above the code, explaining *why* (see `comments.mdc`).
+- No `console.log`; `console.error` only for reported failures.

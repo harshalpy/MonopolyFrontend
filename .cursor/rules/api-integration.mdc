@@ -1,0 +1,29 @@
+---
+description: How to call the Express API when the frontend needs data - typed client, validation, errors
+globs: src/services/**, src/schemas/**, src/lib/**, src/features/**, src/app/**
+alwaysApply: false
+---
+
+# Express API integration
+
+The site does not call the API yet. When it needs to, follow this structure:
+
+1. **Config** (`src/lib/env.ts`, starts with `import "server-only";`): validate `API_BASE_URL`
+   with Zod and add it to `.env.example`. Errors name the variable, never its value.
+2. **Client** (`src/services/api-client.ts`, `server-only`): the single place that calls `fetch`
+   against the API. It applies a timeout, validates every response with a Zod schema, and maps
+   the backend error body `{ error: { code, message, requestId } }` to an `ApiError`.
+3. **Schemas** (`src/schemas/`): mirror the backend contract (`Backend/README.md` "API",
+   `Backend/src/lib/errors.ts`). Validate only the fields you use so additive changes are safe.
+4. **Services**: one named function per endpoint, one file per resource:
+
+```ts
+export async function getHealth() {
+    return apiRequest("/health", healthSchema, { acceptStatuses: [503] });
+}
+```
+
+- Render API data in Server Components inside `<Suspense>` (see `nextjs-app-router.mdc`).
+- Encode path segments with `encodeURIComponent`; build queries with `URLSearchParams`.
+- Expected failures (e.g. API down) become a domain value; unexpected ones reach `error.tsx`.
+- Ship each piece with a unit test (stub `fetch` with `vi.stubGlobal`).

@@ -1,0 +1,33 @@
+---
+description: Next.js 16 App Router, Server/Client Components, Cache Components, metadata, errors
+globs: src/app/**, src/features/**, src/components/**, next.config.ts
+alwaysApply: false
+---
+
+# Next.js App Router
+
+Check `node_modules/next/dist/docs/01-app/` before using an API you are unsure about.
+
+## Server vs Client Components
+
+- Components are Server Components by default. Add `'use client'` only for state, effects,
+  event handlers, or browser APIs, and push it to the smallest leaf component.
+- Client Components receive serializable props; they never import `server-only` modules.
+
+## Data and caching (Cache Components is on)
+
+- Uncached data (API calls, `cookies()`, `headers()`, `params`) must render inside `<Suspense>`
+  with a meaningful fallback; otherwise the build fails with a blocking-route error.
+- Per-request work starts with `await connection()` from `next/server`.
+- Shared, user-independent data may use `'use cache'` **with** `cacheLife(...)` and `cacheTag(...)`.
+- Do not use the legacy `export const revalidate/dynamic` segment config or `fetch` cache options.
+
+## Route files
+
+- Add `loading.tsx` / `error.tsx` / `not-found.tsx` to a segment when it fetches data or can fail.
+  `error.tsx` and `global-error.tsx` are Client Components with props `{ error: unknown; retry }`.
+- Metadata via `export const metadata` / `generateMetadata`. A root `title.template` applies only
+  to child segments.
+- Use `notFound()` for missing resources, `next/link` for internal links, `next/image` for images.
+
+Verify routing/caching changes with `bun run build` (route table shows ○ static / ◐ partial).
