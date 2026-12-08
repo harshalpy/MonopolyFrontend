@@ -1,0 +1,27 @@
+---
+description: Which src/ layers may import which - keeps server code and routes out of the browser bundle
+globs: src/**
+alwaysApply: false
+---
+
+# Layering
+
+Imports flow one way: `app` → `features` → `components` / `lib` / `schemas`. `services` is
+server-only and only `app` (pages, layouts, route handlers, metadata) calls it.
+
+| Layer | May import | Must not import |
+| --- | --- | --- |
+| `src/app/` | everything | - (`error.tsx` / `global-error.tsx` are client: no `services`) |
+| `src/services/` | `schemas`, `lib/env`, `server-only` | `features`, `components` |
+| `src/features/` | `components`, `lib` (incl. `lib/api`), `schemas`, other features | `services`, `server-only`, `lib/env`, `lib/seo`, `app` |
+| `src/components/` | `lib`, `schemas` | the same as features |
+| `src/lib/` (except `env.ts`, `seo.ts`) | `schemas` | the same as features |
+
+- **Server data:** a page in `src/app` awaits a `src/services/*` function inside `<Suspense>`
+  and passes plain props down. Features never fetch through `services`.
+- **Browser data:** Client Components call `src/lib/api/<domain>.ts` (cookie session through the
+  `/api` proxy, Zod-validated, 10 s timeout, friendly `RATE_LIMITED` message).
+- **Routes:** a feature never imports from `src/app`; move shared code into `features/` or `lib/`.
+
+Enforced by `no-restricted-imports` in `eslint.config.mjs` (`bun run lint`). Fix a violation by
+moving the code to the right layer, never by disabling the rule.

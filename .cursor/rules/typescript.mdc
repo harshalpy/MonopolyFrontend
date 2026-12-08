@@ -1,0 +1,19 @@
+---
+description: TypeScript strictness and typing conventions
+globs: **/*.ts, **/*.tsx
+alwaysApply: false
+---
+
+# TypeScript
+
+`strict` and `noUncheckedIndexedAccess` are on. Work with them, never around them.
+
+- No `any`. Use `unknown` at boundaries and narrow it or validate with Zod.
+- No `!` assertions or `as` casts to silence errors. A cast needs a comment saying why.
+- Derive types from Zod schemas (`z.infer<typeof schema>`). Do not hand-duplicate API types.
+- Use Next's generated route types: `PageProps<'/blog/[slug]'>`, `LayoutProps<'/'>`. `params` and
+  `searchParams` are Promises; `await` them inside a `<Suspense>` boundary.
+- `typedRoutes` is on: `<Link href>` must be a known route; run `bun run typecheck` to regenerate types.
+- Inline `type` imports for type-only symbols (auto-fixed by ESLint).
+- Named exports everywhere except files Next.js requires to default-export
+  (`page`, `layout`, `loading`, `error`, `not-found`, `global-error`, metadata routes, configs).

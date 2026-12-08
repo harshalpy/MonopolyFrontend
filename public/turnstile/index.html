@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+        <meta name="robots" content="noindex,nofollow" />
+        <title>Security check</title>
+        <style>
+            html,
+            body {
+                margin: 0;
+                background: transparent;
+                display: flex;
+                justify-content: center;
+                align-items: flex-start;
+                min-height: 100%;
+            }
+            #widget {
+                width: 100%;
+                min-height: 65px;
+            }
+        </style>
+        <script
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit"
+            async
+            defer
+        ></script>
+    </head>
+    <body>
+        <div id="widget"></div>
+        <script>
+            function params() {
+                try {
+                    return new URLSearchParams(location.search);
+                } catch (e) {
+                    return new URLSearchParams();
+                }
+            }
+            function post(payload) {
+                var data = JSON.stringify(
+                    Object.assign({ source: "dealempire-turnstile" }, payload)
+                );
+                if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(data);
+            }
+            function onTurnstileLoad() {
+                var q = params();
+                var sitekey = q.get("sitekey") || "";
+                var action = q.get("action") || "login";
+                if (!sitekey) {
+                    post({ token: null, failed: true });
+                    return;
+                }
+                try {
+                    turnstile.render("#widget", {
+                        "sitekey": sitekey,
+                        "action": action,
+                        "theme": "dark",
+                        "size": "flexible",
+                        "callback": function (token) {
+                            post({ token: token });
+                        },
+                        "expired-callback": function () {
+                            post({ token: null });
+                        },
+                        "error-callback": function () {
+                            post({ token: null, failed: true });
+                        },
+                        "timeout-callback": function () {
+                            post({ token: null, failed: true });
+                        },
+                    });
+                } catch (e) {
+                    post({ token: null, failed: true });
+                }
+            }
+        </script>
+    </body>
+</html>

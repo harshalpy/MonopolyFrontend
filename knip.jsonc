@@ -1,0 +1,8 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+    "project": ["src/**/*.{ts,tsx,css}", "tests/**/*.{ts,tsx}"],
+    "ignore": ["tests/stubs/**"],
+    "ignoreIssues": {
+        "src/components/ui/**": ["exports", "types"],
+    },
+}

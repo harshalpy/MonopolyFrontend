@@ -1,0 +1,5 @@
+happy-beat.mp3
+  Title:  Happy Beat
+  Author: Eldritch Grim
+  Source: https://opengameart.org/content/happy-beat-0
+  License: CC0 1.0 (public domain) - https://creativecommons.org/publicdomain/zero/1.0/

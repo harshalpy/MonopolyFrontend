@@ -1,0 +1,38 @@
+---
+description: Tunable values come from the Backend's platform_config through the feature APIs that need them, never hardcoded
+alwaysApply: true
+---
+
+# Platform config
+
+Every configurable value is owned by the Backend's `platform_config` table. There is **no** bulk
+config endpoint. Each value arrives **in the response of the feature API that needs it**. The
+Backend rule `platform-config.mdc` is the source of truth.
+
+**Shipped today (use these):**
+
+| Values | Comes from |
+| --- | --- |
+| Room setting choices | `GET /api/v1/rooms/options` |
+| Live turn, response, and match timers | `deadlines` (`turnEndsAt`, `promptEndsAt`, `clockEndsAt`) in each `game.state` message on the WebSocket |
+| Coin table tiers, entries, and prizes | `GET /api/v1/coin-tables` |
+| Coin balance | `GET /api/v1/me/wallet` |
+| Minimum app version, feature flags | `GET /api/v1/app/status` |
+| Card names and wording | `GET /api/v1/catalogue` |
+| Ready checks, emotes and their cooldown | `GET /api/v1/rooms/options` |
+
+**Planned (M2+ - do not call until Backend ships them):** `/store/products`, `/ads/placements`.
+
+- Never hardcode a tunable value in a component, page, or helper. Render what the feature's API
+  returned.
+- Call the feature endpoint from `src/services/<feature>.ts` (server) or the documented browser
+  client (`api-integration.mdc`). Shared, user-independent data may use `'use cache'` with
+  `cacheLife("minutes")` and `cacheTag("<feature>")`.
+- Validate each response with a Zod schema in `src/schemas/<feature>.ts`, mirroring only the
+  fields the site uses. A missing value falls back to a safe UI state (hide or disable the
+  feature), never to an invented number.
+- Secrets and infrastructure stay in env vars (`src/lib/env.ts`).
+
+Marketing copy reads Coin table sizes and the default win goal through the cached services in
+`src/services/coin-tables.ts` and `src/services/game.ts` (`getRoomDefaults`). Rooms that aren't Coin
+tables are free with no daily limit, so there is no play count to show.

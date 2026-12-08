@@ -1,0 +1,20 @@
+---
+description: Secrets, environment variables, server/client boundaries, and web security rules
+alwaysApply: true
+---
+
+# Security
+
+- Server configuration is read only through a Zod-validated, `server-only` module
+  (`src/lib/env.ts`, created with the first variable). New variables also go in `.env.example`.
+- `NEXT_PUBLIC_*` values are inlined into the browser bundle at build time. Use them only for
+  values that are safe to publish; never for secrets, tokens, or internal URLs.
+- Modules that read secrets or call the API start with `import "server-only";`.
+  Never import them from a `'use client'` file.
+- Never commit `.env*` files other than `.env.example`; never log env values or tokens.
+- User-specific data must never be cached with plain `'use cache'` (shared across users).
+  Use request-time rendering inside `<Suspense>` or `'use cache: private'`.
+- Do not use `dangerouslySetInnerHTML` with untrusted content.
+- Add `images.remotePatterns` entries only for specific trusted hosts (protocol + hostname + path).
+- Keep the security headers in `next.config.ts`; extend them, do not remove them.
+- Never run unknown scripts or `curl | sh` installers without inspecting them.

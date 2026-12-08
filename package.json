@@ -1,0 +1,103 @@
+{
+    "name": "deal-empire-frontend",
+    "version": "0.1.0",
+    "license": "MIT",
+    "private": true,
+    "description": "Deal Empire web client — Next.js multiplayer property-deal card game.",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/harshalpy/MonopolyFrontend.git"
+    },
+    "packageManager": "bun@1.4.3",
+    "engines": {
+        "node": ">=24.0.0",
+        "bun": ">=1.4.3"
+    },
+    "scripts": {
+        "dev": "next dev --port 8000",
+        "build": "next build",
+        "analyze": "ANALYZE=true next build",
+        "start": "next start --port 8000",
+        "lint": "eslint --max-warnings=0",
+        "lint:fix": "eslint --fix",
+        "typecheck": "next typegen && tsc --noEmit",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:e2e": "playwright test",
+        "test:e2e:install": "playwright install --with-deps chromium",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "check": "bun run format:check && bun run lint && bun run lint:unused && bun run typecheck && bun run test",
+        "prepare": "husky",
+        "lint:unused": "knip",
+        "audit": "bun audit --audit-level=high --ignore=GHSA-vfj7-8cjw-p6xm"
+    },
+    "browserslist": [
+        "chrome >= 92",
+        "firefox >= 90",
+        "safari >= 15.4",
+        "edge >= 92",
+        "not dead",
+        "not op_mini all"
+    ],
+    "dependencies": {
+        "@vercel/analytics": "^2.0.1",
+        "better-auth": "1.7.12",
+        "class-variance-authority": "^0.7.1",
+        "cn": "^0.5.0",
+        "lucide-react": "^1.60.0",
+        "next": "16.4.5",
+        "qrcode.react": "^4.2.0",
+        "radix-ui": "^1.8.1",
+        "react": "19.3.0",
+        "react-dom": "19.3.0",
+        "server-only": "^0.0.1",
+        "tw-animate-css": "^1.4.0",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@commitlint/cli": "^21.2.4",
+        "@commitlint/config-conventional": "^21.2.4",
+        "@next/bundle-analyzer": "16.4.5",
+        "@playwright/test": "^1.64.1",
+        "@tailwindcss/postcss": "4.3.3",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/jest-dom": "^7.0.1",
+        "@testing-library/react": "^16.3.3",
+        "@types/node": "^24",
+        "@types/react": "^19",
+        "@types/react-dom": "^19",
+        "@vitejs/plugin-react": "^6",
+        "babel-plugin-react-compiler": "^1.0.0",
+        "eslint": "^9",
+        "eslint-config-next": "16.4.5",
+        "eslint-config-prettier": "^10.1.8",
+        "eslint-plugin-perfectionist": "^5.12.1",
+        "husky": "^9.1.7",
+        "jsdom": "^30.1.3",
+        "knip": "^6.42.0",
+        "lint-staged": "^17.6.0",
+        "postcss": "^8.5.31",
+        "prettier": "^3.9.10",
+        "shadcn": "^4.22.1",
+        "tailwindcss": "4.3.3",
+        "typescript": "~6.0.3",
+        "vite": "^8",
+        "vitest": "^5"
+    },
+    "ignoreScripts": [
+        "sharp",
+        "unrs-resolver"
+    ],
+    "trustedDependencies": [
+        "sharp",
+        "unrs-resolver"
+    ],
+    "lint-staged": {
+        "*.{ts,tsx,js,mjs,cjs}": [
+            "eslint --fix --max-warnings=0 --no-warn-ignored",
+            "prettier --write"
+        ],
+        "!(*.{ts,tsx,js,mjs,cjs})": "prettier --write --ignore-unknown"
+    }
+}

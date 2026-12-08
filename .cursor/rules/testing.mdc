@@ -1,0 +1,22 @@
+---
+description: How to write and run frontend tests (Vitest + Testing Library, Playwright)
+globs: tests/**, src/**/*.ts, src/**/*.tsx
+alwaysApply: false
+---
+
+# Testing
+
+- **Unit** (`tests/unit/*.test.ts(x)`, Vitest + React Testing Library, jsdom by default):
+  pure functions, services, schemas, and synchronous components.
+  Server-side modules start with `// @vitest-environment node`.
+- **E2E** (`tests/e2e/*.spec.ts`, Playwright, Chromium): async Server Components, routing,
+  streaming, metadata, headers. Vitest cannot render async Server Components.
+- Mock the network with `vi.stubGlobal('fetch', vi.fn<typeof fetch>())` and env with
+  `vi.stubEnv(...)`; both are auto-restored (`unstubGlobals`, `unstubEnvs`).
+- Query by role and accessible name (`getByRole("tab", { name: "5x" })`), not by CSS classes or test IDs.
+- E2E tests must pass whether or not the backend is running (assert a valid final state).
+- New behaviour ships with a test; a bug fix starts with a failing test.
+- Always `await` async assertions (`await expect(p).rejects...`).
+
+Run: `bun run test`, then `bun run build && bun run test:e2e`
+(first run: `bun run test:e2e:install`).

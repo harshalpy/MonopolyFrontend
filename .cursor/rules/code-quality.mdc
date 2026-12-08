@@ -1,0 +1,43 @@
+---
+description: Formatting, linting, imports, naming, styling, and maintainability limits
+globs: **/*.ts, **/*.tsx, **/*.css, **/*.mjs
+alwaysApply: false
+---
+
+# Code quality
+
+Prettier owns formatting (4 spaces, double quotes, 100 columns): `bun run format`.
+ESLint owns correctness and maintainability: `bun run lint:fix`.
+
+## Maintainability limits (lint errors)
+
+- Complexity ≤ 12, nesting depth ≤ 4, parameters ≤ 4, files ≤ 400 lines.
+  Extract a component, hook, or helper rather than raising a limit.
+- No import cycles. `bun run lint:unused` (Knip) fails on unused files, exports, and dependencies;
+  delete dead code instead of commenting it out.
+
+## Conventions
+
+- Imports: sort every import by **line length, shortest first** (ties alphabetical), regardless of
+  whether it comes from a package, `@/`, or a relative path. Style imports stay last.
+  `bun run lint:fix` applies it (`perfectionist/sort-imports`):
+
+```ts
+import { loadEnv } from "@/config/env";
+import { createLogger } from "@/lib/logger";
+import { createApp, type AppDependencies } from "@/app";
+```
+
+- Use `@/` across folders; relative imports only within the same folder.
+- Files `kebab-case.tsx`; components `PascalCase`; hooks `useCamelCase`.
+- One component per file for exported components; keep components under ~150 lines.
+- Styling: Tailwind CSS v4 utility classes and shadcn/ui components (`src/components/ui/`).
+  Use theme tokens (`bg-background`, `text-muted-foreground`, `text-gold`, …) for text, surfaces,
+  and borders; raw colour values are only for decorative gradients and glows. Tokens, keyframes,
+  and base styles live in `src/app/globals.css`. The site is dark
+  only (`<html class="dark">`), so don't add light-theme styles. No inline style objects except
+  for truly dynamic values. `src/components/ui/` is excluded from Knip's unused-export check.
+- Accessibility: semantic elements first, every interactive element keyboard-reachable with a
+  visible focus style, images have meaningful `alt` (or `alt=""` if decorative).
+- Comments: one short line above the code, explaining *why* (see `comments.mdc`).
+- No `console.log`; `console.error` only for reported failures.

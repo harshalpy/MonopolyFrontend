@@ -1,0 +1,41 @@
+---
+description: Where app icons, UI brand art, and design sources belong - do not move Next metadata icons
+alwaysApply: true
+---
+
+# Assets
+
+## App icons (Next metadata files)
+
+`src/app/icon.png` and `src/app/apple-icon.png` are **App Router metadata files**. Next injects
+`<link rel="icon">` and Apple touch icons from those paths. **Do not move them** to `public/`,
+`assets/`, or elsewhere unless you also wire `metadata.icons` and delete the special filenames.
+
+## Shipped UI art (`public/`)
+
+Serve with URL paths (e.g. `/brand/logo-mark.png`). Keep categories:
+
+| Folder | Use |
+| --- | --- |
+| `public/brand/` | Logo mark, coin glyph used in chrome and UI |
+| `public/cards/deck/` | Every card face (210px WebP for table/gallery; 560px PNG masters in `design/cards/deck/`); build URLs with `deckArt(art)` from `src/lib/deck-art.ts`. Serve with `unoptimized` - skip `/_next/image`. Landing samples (`CARD_ART`) reuse these |
+| `public/coins/` | Tier coin art |
+| `public/illustrations/` | Hero, auth, modes, app-store art |
+| `public/audio/` | Table music (64 kbps MP3, loaded after the first tap); masters in `design/audio/`. Credit every track (title, author, source, licence) in `public/audio/CREDITS.txt` |
+| `public/achievements/` | Medal badge art (`<id>.webp`, see `features/profile/medal.tsx`); originals in `design/achievements/` |
+| `public/ads.txt` | AdSense authorized-seller file listing the publisher (served at `/ads.txt`) |
+| `public/bots/` | Demo bot portraits (`ava`, `max`, `rio`, `juno`, `kai`, `nova`), 256px; originals in `design/bots/` |
+
+Do not dump new PNGs into `src/` (except the two metadata icons above). Prefer `AssetImage`
+(`src/components/asset-image.tsx`) for shipped `public/` / CDN art so browsers hit the immutable
+URL once and skip `/_next/image` (which breaks `preload()` and re-fetches every `w=` size on
+Vercel). Keep the optimizer for remote user avatars (e.g. Google) only.
+
+## Design sources (`design/`)
+
+`design/` holds the source art: `cards/deck/` (58 transparent PNG masters, 560px wide, one per
+face in use: 28 property streets `prop-<district>-<street>`, 10 actions, 8 wilds, 6 rents, 6
+money), `achievements/`, `bots/`, `audio/`, and `table-felt.jpg`. It is **not** served by Next. When shipping new art:
+export into the matching `public/` folder (cards as 210px WebP), then reference that URL from code
+or the catalogue `art` field. The Application keeps its own copy in `Application/design/`; update
+both when a master changes.

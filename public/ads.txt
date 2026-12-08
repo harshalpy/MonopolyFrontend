@@ -1,0 +1,2 @@
+# Official Deal Empire publisher line. Forks: replace with your own AdSense pub ID, or remove this file.
+google.com, pub-9302641020119367, DIRECT, f08c47fec0942fa0

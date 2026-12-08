@@ -1,0 +1,50 @@
+---
+description: How to call the Express API when the frontend needs data - typed client, validation, errors
+globs: src/services/**, src/schemas/**, src/lib/**, src/features/**, src/app/**
+alwaysApply: false
+---
+
+# Express API integration
+
+Two HTTP paths exist on purpose. Do not merge them without a clear need:
+
+- **Server:** `src/services/api-client.ts` is the only server-side `fetch` to the Backend.
+- **Browser:** every Backend call goes through `call()` in `src/lib/api/client.ts` (auth through
+  `authClient`, which hits the same `/api` proxy). No other module calls `fetch` for API data.
+
+## Server Components and Route Handlers
+
+Server code calls the API through this structure:
+
+1. **Config** (`src/lib/env.ts`, starts with `import "server-only";`): validate `API_BASE_URL`
+   with Zod and add it to `.env.example`. Errors name the variable, never its value.
+2. **Client** (`src/services/api-client.ts`, `server-only`): the single place that calls `fetch`
+   against the API from the server. It applies a timeout, validates every response with a Zod
+   schema, and maps the backend error body `{ error: { code, message, requestId } }` to an
+   `ApiError`.
+3. **Schemas** (`src/schemas/`): mirror the backend contract (`Backend/README.md` "API",
+   `Backend/src/lib/errors.ts`). Validate only the fields you use so additive changes are safe.
+4. **Services**: one named function per endpoint, one file per resource:
+
+```ts
+export async function getHealth() {
+    return apiRequest("/health", healthSchema, { acceptStatuses: [503] });
+}
+```
+
+- Render API data in Server Components inside `<Suspense>` (see `nextjs-app-router.mdc`).
+- Encode path segments with `encodeURIComponent`; build queries with `URLSearchParams`.
+- Expected failures (e.g. API down) become a domain value; unexpected ones reach `error.tsx`.
+- Ship each piece with a unit test (stub `fetch` with `vi.stubGlobal`).
+
+## Browser (Client Components)
+
+- **Auth:** `authClient` (`src/lib/auth-client.ts`) against `/api/v1/auth` on this origin.
+  `next.config.ts` proxies `/api/*` to `API_BASE_URL` so the session cookie stays first-party.
+- **Everything else from the browser:** `src/lib/api/<domain>.ts` (`rooms`, `coin-tables`,
+  `progress`, `puzzles`, `matches`), all built on `call()` in `src/lib/api/client.ts`: cookie
+  session via the same proxy, a 10 s `AbortSignal` timeout, Zod validation, `ApiError` with
+  `status` and `code`, and a friendly "try again in N seconds" for `429 RATE_LIMITED`
+  (`Retry-After`). Do not import `server-only` modules into Client Components (`layering.mdc`).
+- **WebSocket:** ticket from `POST /api/v1/realtime/ticket`, then connect with
+  `RoomConnection` (`src/features/game/room-connection.ts`).

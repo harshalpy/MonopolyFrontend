@@ -1,0 +1,48 @@
+---
+description: Project overview, layout, and definition of done for the Next.js frontend
+alwaysApply: true
+---
+
+# Frontend: core rules
+
+Next.js 16 App Router + React 19 + TypeScript, Cache Components and Partial Prefetching enabled.
+Bun is the package manager; Next.js runs on Node.js. UI is Tailwind CSS v4 + shadcn/ui (Radix),
+and the site is dark only. The Express API in the sibling `Backend` repo is the primary backend;
+this app owns no database.
+
+**Routes today:** `/`, `/how-to-play`, `/cards`, `/modes`, `/coin-tables`, `/get-the-app`,
+`/login`, `/signup`, `/forgot-password`, `/reset-password`, `/settings`, `/play`,
+`/room/[code]`, `/online` (public rooms), `/learn` (tutorial lessons), `/daily` (Daily Deal + leaderboard),
+`/profile`, `/players/[id]`, `/matches/[id]` (one finished match; noindex), and the
+development-only `/dev/table` game-screen preview (404 in production).
+
+**Next.js has changed since your training data.** Before using a Next.js API, read the matching
+guide in `node_modules/next/dist/docs/` (see `AGENTS.md`).
+
+## Layout (`src/`)
+
+- `app/`: thin routes, `layout.tsx`, `globals.css`, and **metadata icons** (`icon.png`,
+  `apple-icon.png` - see `assets.mdc`).
+- `features/<feature>/`: product UI by domain (`landing/`, `auth/`, `account/`, `play/`, `game/`,
+  `online/`, `coin-tables/`, `matches/`, `profile/`, `puzzles/`).
+- `components/`: shared chrome and shadcn `ui/` (no data fetching).
+- `services/`: server-only Backend calls (`import "server-only"`); only `app/` imports them.
+- `schemas/`: Zod contracts mirroring Backend responses.
+- `lib/`: env, `auth-client`, the browser API client (`lib/api/`), utilities. Import rules: `layering.mdc`.
+- Add `types/` only when shared types no longer fit next to a feature or schema.
+
+Static files: `public/` categories in `assets.mdc`. Tests live under `tests/{unit,e2e}/`.
+
+## Working rules
+
+- Read surrounding code first; follow existing patterns. Keep changes small and on-task.
+- Do not add an auth provider, global state library, or another UI framework without a stated
+  requirement. Build UI from shadcn/ui components (`bunx shadcn@latest add <name>`) first.
+- Never edit generated files (`.next/`, `next-env.d.ts`, the managed block in `AGENTS.md`).
+- Commit messages follow Conventional Commits.
+
+## Definition of done
+
+`bun run check` passes (format, lint, unused-code scan, typecheck, unit tests). For routing,
+rendering, or caching changes also run `bun run build` and `bun run test:e2e`.
+Never disable lint rules, add `@ts-ignore`, or weaken `tsconfig.json` to pass.
